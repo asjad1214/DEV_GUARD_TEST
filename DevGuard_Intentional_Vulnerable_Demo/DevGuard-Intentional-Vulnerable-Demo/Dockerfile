@@ -1,9 +1,22 @@
+
 FROM python:3.12-slim
+
 WORKDIR /app
+
+# Create a dedicated non-root account.
+RUN useradd --create-home --uid 10001 appuser \
+    && chown appuser:appuser /app
+
 COPY requirements.txt .
+
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py .
+
+COPY --chown=appuser:appuser app.py .
+
 EXPOSE 5000
-# INTENTIONAL HIGH: no non-root USER instruction (Trivy DS-0002).
-# INTENTIONAL LOW: no HEALTHCHECK instruction (Trivy DS-0026).
+
+# Intentionally no HEALTHCHECK: retain the lower-severity demo issue.
+
+USER appuser
+
 CMD ["python", "app.py"]
